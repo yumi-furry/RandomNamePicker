@@ -1,0 +1,208 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    transition: all 0.3s ease;
+}
+
+/* 白日模式（默认） */
+body.light-mode {
+    background: linear-gradient(120deg,#89f7fe 0%, #66a6ff 100%);
+    color: #333;
+}
+
+/* 黑夜模式 */
+body.dark-mode {
+    background: linear-gradient(120deg,#1a2980 0%, #26d0ce 100%);
+    color: #f5f5f5;
+}
+
+/* 动态上浮动画 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.8s ease-in-out;
+}
+
+/* 容器样式 */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* 卡片样式 */
+.card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    padding: 30px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.dark-mode .card {
+    background: #2d3748;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+
+/* 按钮样式 */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #66a6ff;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn:hover {
+    background: #4a90e2;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: #89f7fe;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background: #5eefff;
+}
+
+/* 表单样式 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.dark-mode .form-input {
+    background: #4a5568;
+    border-color: #667eea;
+    color: #f5f5f5;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #66a6ff;
+    box-shadow: 0 0 8px rgba(102, 166, 255, 0.5);
+}
+
+/* 页脚样式 */
+.footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    color: #fff;
+    font-size: 14px;
+}
+
+.footer a {
+    color: #89f7fe;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+/* 模式切换按钮 */
+.mode-switch {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 999;
+}
+
+/* 抽取结果样式 */
+.result-box {
+    text-align: center;
+    padding: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #66a6ff;
+    margin: 20px 0;
+}
+
+.dark-mode .result-box {
+    color: #89f7fe;
+}
+
+/* 表格样式 */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.dark-mode .table th,
+.dark-mode .table td {
+    border-bottom-color: #4a5568;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: bold;
+}
+
+.dark-mode .table th {
+    background-color: #4a5568;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .card {
+        padding: 20px;
+    }
+    
+    .row {
+        flex-direction: column;
+    }
+    
+    .col-md-6 {
+        margin-bottom: 20px;
+    }
+}
