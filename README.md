@@ -1,8 +1,8 @@
-#  随机点人系统 (Random Name Picker)
-[![许可证: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![版本](https://img.shields.io/badge/Version-1.6.0-green.svg)](https://github.com/yumi-furry/RandomNamePicker/)
-[![适用平台](https://img.shields.io/badge/Platform-Windows-blue.svg)](https://github.com/yumi-furry/RandomNamePicker/)
+# 🐾 随机点人系统 (Random Name Picker)
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![Version](https://img.shields.io/badge/Version-1.7.0-green.svg)](https://github.com/Yumi-hym/random-name-picker)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20ARM-blue.svg)](https://github.com/Yumi-hym/random-name-picker)
 
 一个功能强大、界面美观的随机点人系统，支持分组抽取、名单加密、主题切换等多种功能。
 
@@ -21,14 +21,15 @@
 
 ### 方法一：直接下载可执行文件
 
-1. 从[Releases](https://github.com/yumi-furry/RandomNamePicker/releases)页面下载最新版本的可执行文件
-2. 解压后运行即可
+1. 从[Releases](https://github.com/Yumi-hym/random-name-picker/releases)页面下载最新版本的可执行文件
+2. **Windows x64**：解压后运行 `RandomNamePicker.exe` 即可
+3. **Linux ARM**：解压后运行 `RandomNamePicker` 可执行文件
 
 ### 方法二：从源码构建
 
 1. 克隆仓库：
    ```bash
-   git clone https://github.com/yumi-furry/RandomNamePicker.git
+   git clone https://github.com/Yumi-hym/random-name-picker.git
    cd random-name-picker
    ```
 
@@ -38,15 +39,26 @@
    ```
 
 3. 构建应用：
-   ```bash
-   npm run packager
-   ```
+   - **Windows x64**：
+     ```bash
+     npm run packager
+     ```
+   - **Linux ARM**：
+     ```bash
+     npm run packager:linux-arm
+     ```
 
 4. 运行应用：
-   ```bash
-   cd dist/RandomNamePicker-win32-x64
-   RandomNamePicker.exe
-   ```
+   - **Windows x64**：
+     ```bash
+     cd dist/RandomNamePicker-win32-x64
+     RandomNamePicker.exe
+     ```
+   - **Linux ARM**：
+     ```bash
+     cd dist/RandomNamePicker-linux-arm64
+     ./RandomNamePicker
+     ```
 
 ## 📖 使用说明
 
@@ -119,8 +131,16 @@ NameList = [
 
 ## 👤 作者
 
-- **Yumi** - 个人制作
+- **Yumi🌽_hym** - 个人制作
 
 ## 🤝 贡献
 
 欢迎提交 Issue 和 Pull Request 来帮助改进这个项目！
+
+## 📞 联系方式
+
+如果您有任何问题或建议，欢迎联系我。
+
+---
+
+🐾 希望这个随机点人系统能为您的工作和生活带来便利！
