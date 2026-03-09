@@ -1,0 +1,49 @@
+{
+  "name": "random-name-picker",
+  "version": "1.6.0",
+  "description": "随机点人系统 - 桌面版",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64",
+    "build:dir": "electron-builder --win --x64 --dir",
+    "packager": "electron-packager . RandomNamePicker --platform=win32 --arch=x64 --out=dist --overwrite --asar",
+    "packager:linux-arm": "electron-packager . RandomNamePicker --platform=linux --arch=arm64 --out=dist --overwrite --asar"
+  },
+  "build": {
+    "appId": "com.example.randomnamepicker",
+    "productName": "RandomNamePicker",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": true,
+    "files": [
+      "!config_settingAPP",
+      "!config_settingAPP/**/*"
+    ],
+    "win": {
+      "target": "dir",
+      "requestedExecutionLevel": "requireAdministrator"
+    }
+  },
+  "keywords": [
+    "electron",
+    "random",
+    "name",
+    "picker"
+  ],
+  "author": "灼光工作室-玉米",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "crypto-js": "^4.2.0",
+    "electron-store": "^11.0.2",
+    "electron-updater": "^6.7.3"
+  },
+  "devDependencies": {
+    "electron": "^40.0.0",
+    "electron-builder": "^26.4.0",
+    "electron-packager": "^17.1.2"
+  }
+}

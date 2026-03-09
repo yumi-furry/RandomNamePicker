@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悬浮球</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            -webkit-app-region: drag; /* 允许拖动 */
+        }
+        
+        .floating-ball {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%);
+            box-shadow: 0 4px 15px rgba(102, 166, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            -webkit-app-region: no-drag; /* 点击区域不允许拖动 */
+            user-select: none;
+            position: relative;
+            z-index: 9999;
+        }
+        
+        .floating-ball:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 8px 25px rgba(102, 166, 255, 0.6);
+        }
+        
+        .floating-ball.dark-mode {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .floating-ball.dark-mode:hover {
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .floating-ball:active {
+            transform: scale(0.95);
+        }
+        
+        .icon {
+            font-size: 24px;
+            color: white;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="floating-ball" id="floatingBall">
+        <i class="fas fa-random icon" id="randomIcon"></i>
+    </div>
+    
+    <script>
+        const { ipcRenderer, remote } = require('electron');
+        const path = require('path');
+        const fs = require('fs');
+        
+        // 获取悬浮球元素
+        const floatingBall = document.getElementById('floatingBall');
+        const randomIcon = document.getElementById('randomIcon');
+        
+        // 加载当前主题
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        updateTheme(currentTheme);
+        
+        // 更新主题
+        function updateTheme(theme) {
+            if (theme === 'dark') {
+                floatingBall.classList.add('dark-mode');
+            } else {
+                floatingBall.classList.remove('dark-mode');
+            }
+        }
+        
+        // 打开随机选人功能弹窗
+        function openRandomPicker() {
+            ipcRenderer.send('open-random-picker');
+        }
+        
+        // 点击悬浮球打开随机选人功能弹窗
+        floatingBall.addEventListener('click', openRandomPicker);
+        
+        // 接收主窗口主题变化通知
+        ipcRenderer.on('theme-updated', (event, theme) => {
+            currentTheme = theme;
+            updateTheme(theme);
+        });
+        
+        // 实现拖拽功能
+        let isDragging = false;
+        let startX, startY;
+        let startWindowX, startWindowY;
+        let dragThreshold = 5; // 拖拽阈值
+        
+        floatingBall.addEventListener('mousedown', (e) => {
+            isDragging = false;
+            startX = e.clientX;
+            startY = e.clientY;
+            const win = remote.getCurrentWindow();
+            [startWindowX, startWindowY] = win.getPosition();
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) {
+                // 检查是否超过拖拽阈值
+                const distance = Math.sqrt(Math.pow(e.clientX - startX, 2) + Math.pow(e.clientY - startY, 2));
+                if (distance > dragThreshold) {
+                    isDragging = true;
+                }
+            }
+            
+            if (isDragging) {
+                const win = remote.getCurrentWindow();
+                const newX = startWindowX + (e.clientX - startX);
+                const newY = startWindowY + (e.clientY - startY);
+                win.setPosition(newX, newY);
+            }
+        });
+        
+        document.addEventListener('mouseup', (e) => {
+            if (isDragging) {
+                // 防止拖拽结束后触发点击事件
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            isDragging = false;
+        });
+        
+        // 双击悬浮球显示主窗口
+        floatingBall.addEventListener('dblclick', () => {
+            const mainWindow = remote.BrowserWindow.getAllWindows().find(win => win.title === '随机点人系统');
+            if (mainWindow) {
+                mainWindow.show();
+                mainWindow.focus();
+            }
+        });
+        
+        // 接收主窗口关闭广播
+        ipcRenderer.on('random-name-picker:close-app', () => {
+            console.log('收到关闭应用广播，关闭悬浮窗');
+            const win = remote.getCurrentWindow();
+            win.close();
+        });
+    </script>
+</body>
+</html>

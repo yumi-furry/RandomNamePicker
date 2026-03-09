@@ -1096,13 +1096,68 @@
                 body.classList.add('dark-mode');
                 localStorage.setItem('theme', 'dark');
                 themeIcon.className = 'fas fa-moon';
+                // 通知悬浮球主题变化
+                if (typeof window.electron !== 'undefined') {
+                    window.electron.ipcRenderer.send('theme-changed', 'dark');
+                } else if (typeof require !== 'undefined') {
+                    const { ipcRenderer } = require('electron');
+                    ipcRenderer.send('theme-changed', 'dark');
+                }
             } else {
                 body.classList.remove('dark-mode');
                 body.classList.add('light-mode');
                 localStorage.setItem('theme', 'light');
                 themeIcon.className = 'fas fa-sun';
+                // 通知悬浮球主题变化
+                if (typeof window.electron !== 'undefined') {
+                    window.electron.ipcRenderer.send('theme-changed', 'light');
+                } else if (typeof require !== 'undefined') {
+                    const { ipcRenderer } = require('electron');
+                    ipcRenderer.send('theme-changed', 'light');
+                }
             }
         }
+        
+        // 接收悬浮球主题变化通知
+        function setupThemeListener() {
+            if (typeof window.electron !== 'undefined') {
+                window.electron.ipcRenderer.on('theme-updated', (event, theme) => {
+                    const body = document.body;
+                    const themeIcon = document.getElementById('themeIcon');
+                    if (theme === 'dark') {
+                        body.classList.remove('light-mode');
+                        body.classList.add('dark-mode');
+                        localStorage.setItem('theme', 'dark');
+                        themeIcon.className = 'fas fa-moon';
+                    } else {
+                        body.classList.remove('dark-mode');
+                        body.classList.add('light-mode');
+                        localStorage.setItem('theme', 'light');
+                        themeIcon.className = 'fas fa-sun';
+                    }
+                });
+            } else if (typeof require !== 'undefined') {
+                const { ipcRenderer } = require('electron');
+                ipcRenderer.on('theme-updated', (event, theme) => {
+                    const body = document.body;
+                    const themeIcon = document.getElementById('themeIcon');
+                    if (theme === 'dark') {
+                        body.classList.remove('light-mode');
+                        body.classList.add('dark-mode');
+                        localStorage.setItem('theme', 'dark');
+                        themeIcon.className = 'fas fa-moon';
+                    } else {
+                        body.classList.remove('dark-mode');
+                        body.classList.add('light-mode');
+                        localStorage.setItem('theme', 'light');
+                        themeIcon.className = 'fas fa-sun';
+                    }
+                });
+            }
+        }
+        
+        // 设置主题监听器
+        setupThemeListener();
         
         // 清空所有名单
         function clearAll() {

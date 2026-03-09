@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机选人</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        /* 白日模式（默认） */
+        body.light-mode {
+            background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%);
+            color: #333;
+        }
+        
+        /* 黑夜模式 */
+        body.dark-mode {
+            background: linear-gradient(120deg, #1a2980 0%, #26d0ce 100%);
+            color: #f5f5f5;
+        }
+        
+        .container {
+            padding: 40px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+            transition: all 0.3s ease;
+        }
+        
+        .dark-mode .card {
+            background: #2d3748;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h2 {
+            margin: 0;
+            color: #66a6ff;
+        }
+        
+        .dark-mode .header h2 {
+            color: #89f7fe;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .dark-mode .close-btn {
+            color: #ccc;
+        }
+        
+        .dark-mode .close-btn:hover {
+            color: #fff;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .dark-mode label {
+            color: #e0e0e0;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .dark-mode select {
+            background: #4a5568;
+            border-color: #667eea;
+            color: #f5f5f5;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #66a6ff;
+            box-shadow: 0 0 8px rgba(102, 166, 255, 0.3);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 166, 255, 0.4);
+        }
+        
+        .dark-mode .btn-primary {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .dark-mode .btn-primary:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .dark-mode .result {
+            background: #4a5568;
+        }
+        
+        .result h3 {
+            margin-bottom: 15px;
+            color: #66a6ff;
+        }
+        
+        .dark-mode .result h3 {
+            color: #89f7fe;
+        }
+        
+        .picked-names {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .picked-name {
+            background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(102, 166, 255, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .dark-mode .picked-name {
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h2>随机选人</h2>
+                <button class="close-btn" onclick="closeWindow()">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="select-list">选择名单</label>
+                <select id="select-list">
+                    <option value="">请选择名单</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="pick-count">抽取人数</label>
+                <select id="pick-count">
+                    <option value="1">1人</option>
+                    <option value="2">2人</option>
+                    <option value="3">3人</option>
+                    <option value="4">4人</option>
+                    <option value="5">5人</option>
+                    <option value="6">6人</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="pick-mode">抽取模式</label>
+                <select id="pick-mode">
+                    <option value="all">[全体] 从所有名单中抽取</option>
+                    <option value="group">[组] 按分组抽取</option>
+                </select>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" onclick="pickRandomNames()">开始抽取</button>
+            </div>
+            
+            <div class="result" id="result">
+                <h3>抽取结果</h3>
+                <div class="picked-names" id="picked-names"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const { ipcRenderer, remote } = require('electron');
+        const fs = require('fs');
+        const path = require('path');
+        
+        // 初始化
+        let lists = JSON.parse(localStorage.getItem('randomNamesLists')) || [];
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        let settingConfig = {
+            decode: false,
+            filter: false,
+            required: false,
+            filter_times: 0,
+            filter_lite: [],
+            required_times: 0,
+            required_lite: []
+        };
+        
+        // 设置主题
+        document.body.className = currentTheme + '-mode';
+        
+        // 从主进程获取setting_config.json内容
+        function loadSettingConfig() {
+            ipcRenderer.send('get-setting-config');
+            ipcRenderer.on('setting-config-data', (event, config) => {
+                if (config) {
+                    settingConfig = config;
+                    console.log('已加载setting_config:', settingConfig);
+                }
+            });
+        }
+        
+        // 应用过滤规则
+        function applyFilter(names) {
+            if (!settingConfig.filter || settingConfig.filter_lite.length === 0) {
+                return names;
+            }
+            
+            // 过滤掉filter_lite中的名字
+            return names.filter(name => !settingConfig.filter_lite.includes(name));
+        }
+        
+        // 应用必选规则
+        function applyRequired(names, count) {
+            if (!settingConfig.required || settingConfig.required_lite.length === 0) {
+                return {
+                    names: names,
+                    requiredNames: []
+                };
+            }
+            
+            // 确保必选名字不超过总抽取人数
+            const requiredCount = Math.min(settingConfig.required_lite.length, count);
+            // 随机选择requiredCount个必选名字
+            const shuffledRequired = [...settingConfig.required_lite].sort(() => Math.random() - 0.5);
+            const requiredNames = shuffledRequired.slice(0, requiredCount);
+            
+            // 从原名单中过滤掉已选中的必选名字
+            const remainingNames = names.filter(name => !requiredNames.includes(name));
+            
+            return {
+                names: remainingNames,
+                requiredNames: requiredNames
+            };
+        }
+        
+        // 渲染名单列表
+        function renderLists() {
+            const selectList = document.getElementById('select-list');
+            
+            // 清空现有选项
+            selectList.innerHTML = '<option value="">请选择名单</option>';
+            
+            // 渲染选择框选项
+            lists.forEach((list, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = list.name;
+                selectList.appendChild(option);
+            });
+        }
+        
+        // 随机抽取名字 - 全体模式
+        function pickRandomAll(list, count) {
+            // 从所有名单中随机抽取指定人数
+            let allNames = list.type === 'grouped' ? list.allNames : list.names;
+            
+            // 应用过滤规则
+            allNames = applyFilter(allNames);
+            
+            // 应用必选规则
+            const { names: remainingNames, requiredNames } = applyRequired(allNames, count);
+            const requiredCount = requiredNames.length;
+            const remainingCount = count - requiredCount;
+            
+            // 检查是否有足够的人可以抽取
+            if (remainingNames.length < remainingCount) {
+                alert(`名单中只有 ${allNames.length} 人，无法抽取 ${count} 人`);
+                return null;
+            }
+            
+            // 随机抽取剩余的人
+            const shuffled = [...remainingNames].sort(() => Math.random() - 0.5);
+            const pickedRemaining = shuffled.slice(0, remainingCount);
+            
+            // 合并必选名单和随机抽取的名单
+            return [...requiredNames, ...pickedRemaining];
+        }
+        
+        // 随机抽取名字 - 分组模式
+        function pickRandomGrouped(list, count) {
+            if (list.type !== 'grouped') {
+                alert('当前名单不是分组名单，无法使用分组模式抽取');
+                return null;
+            }
+            
+            // 应用过滤规则
+            const filteredGroups = list.groups.map(group => {
+                return {
+                    groupId: group.groupId,
+                    names: applyFilter(group.names)
+                };
+            });
+            
+            // 获取过滤后的所有名字
+            const filteredAllNames = filteredGroups.flatMap(group => group.names);
+            
+            // 应用必选规则
+            const { names: remainingNames, requiredNames } = applyRequired(filteredAllNames, count);
+            const requiredCount = requiredNames.length;
+            const remainingCount = count - requiredCount;
+            
+            // 检查抽取人数是否合理
+            if (requiredCount + remainingNames.length < count) {
+                alert(`名单中只有 ${filteredAllNames.length} 人，无法抽取 ${count} 人`);
+                return null;
+            }
+            
+            const groups = filteredGroups;
+            const a = groups.length; // 组数
+            const b = remainingCount; // 要抽取的人数（扣除必选名单后）
+            
+            let pickedNames = [...requiredNames];
+            let usedNames = new Set(requiredNames);
+            
+            // 处理b < a的情况
+            if (b < a) {
+                // 从每个组抽取一个
+                const sampleGroup1 = [];
+                for (const group of groups) {
+                    // 从当前组中随机抽取一个未使用的名字
+                    const availableNames = group.names.filter(name => !usedNames.has(name));
+                    if (availableNames.length > 0) {
+                        const randomIndex = Math.floor(Math.random() * availableNames.length);
+                        const pickedName = availableNames[randomIndex];
+                        sampleGroup1.push(pickedName);
+                        usedNames.add(pickedName);
+                    }
+                }
+                
+                // 从样本组1中抽取b个
+                const shuffled = [...sampleGroup1].sort(() => Math.random() - 0.5);
+                pickedNames = [...pickedNames, ...shuffled.slice(0, b)];
+            }
+            // 处理b = a的情况
+            else if (b === a) {
+                // 从每个组抽取一个
+                for (const group of groups) {
+                    // 从当前组中随机抽取一个未使用的名字
+                    const availableNames = group.names.filter(name => !usedNames.has(name));
+                    if (availableNames.length > 0) {
+                        const randomIndex = Math.floor(Math.random() * availableNames.length);
+                        const pickedName = availableNames[randomIndex];
+                        pickedNames.push(pickedName);
+                        usedNames.add(pickedName);
+                    }
+                }
+            }
+            // 处理b > a的情况
+            else {
+                let remainingCountGrouped = b;
+                let sampleGroups = [];
+                
+                // 循环生成样本组
+                while (remainingCountGrouped > 0) {
+                    const currentSample = [];
+                    
+                    // 从每个组抽取一个未使用的名字
+                    for (const group of groups) {
+                        const availableNames = group.names.filter(name => !usedNames.has(name));
+                        if (availableNames.length > 0) {
+                            const randomIndex = Math.floor(Math.random() * availableNames.length);
+                            const pickedName = availableNames[randomIndex];
+                            currentSample.push(pickedName);
+                            usedNames.add(pickedName);
+                        }
+                    }
+                    
+                    sampleGroups.push(currentSample);
+                    remainingCountGrouped -= currentSample.length;
+                    
+                    // 如果剩余需要抽取的人数为0，结束循环
+                    if (remainingCountGrouped <= 0) {
+                        break;
+                    }
+                }
+                
+                // 将所有样本组的名字合并为最终结果
+                const groupedPickedNames = sampleGroups.flat();
+                
+                // 添加到已选名单中，不超过需要的人数
+                pickedNames = [...pickedNames, ...groupedPickedNames.slice(0, b)];
+            }
+            
+            return pickedNames;
+        }
+        
+        // 随机抽取名字主函数
+        function pickRandomNames() {
+            const listIndex = document.getElementById('select-list').value;
+            const count = parseInt(document.getElementById('pick-count').value);
+            const mode = document.getElementById('pick-mode').value;
+            
+            if (listIndex === '') {
+                alert('请选择名单');
+                return;
+            }
+            
+            const list = lists[listIndex];
+            let picked = [];
+            
+            // 根据抽取模式选择不同的抽取方法
+            if (mode === 'all') {
+                picked = pickRandomAll(list, count);
+            } else if (mode === 'group') {
+                picked = pickRandomGrouped(list, count);
+            }
+            
+            // 如果抽取失败，直接返回
+            if (picked === null) {
+                return;
+            }
+            
+            // 显示结果
+            const pickedNames = document.getElementById('picked-names');
+            pickedNames.innerHTML = '';
+            
+            picked.forEach(name => {
+                const div = document.createElement('div');
+                div.className = 'picked-name';
+                div.textContent = name;
+                pickedNames.appendChild(div);
+            });
+        }
+        
+        // 关闭窗口
+        function closeWindow() {
+            try {
+                const { remote } = require('electron');
+                const win = remote.getCurrentWindow();
+                win.close();
+            } catch (error) {
+                console.error('关闭窗口失败:', error);
+                // 尝试另一种方式关闭窗口
+                window.close();
+            }
+        }
+        
+        // 接收主题变化通知
+        ipcRenderer.on('theme-updated', (event, theme) => {
+            currentTheme = theme;
+            document.body.className = currentTheme + '-mode';
+        });
+        
+        // 加载配置和渲染名单
+        loadSettingConfig();
+        renderLists();
+        
+        // ESC键关闭窗口
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeWindow();
+            }
+        });
+        
+        // 接收主窗口关闭广播
+        ipcRenderer.on('random-name-picker:close-app', () => {
+            console.log('收到关闭应用广播，关闭随机窗口');
+            closeWindow();
+        });
+    </script>
+</body>
+</html>

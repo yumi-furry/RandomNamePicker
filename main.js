@@ -1,10 +1,12 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const CryptoJS = require('crypto-js');
 
 // 保持窗口对象的全局引用，避免被垃圾回收
 let mainWindow;
+let floatingBallWindow;
+let randomPickerWindow;
 
 // 配置文件路径 - 从应用程序数据目录读取
 const APP_DATA_PATH = app.getPath('userData');
@@ -101,6 +103,67 @@ function createWindow() {
     // 窗口准备好后显示
     mainWindow.once('ready-to-show', () => {
         mainWindow.show();
+    });
+    
+    // 主窗口关闭事件
+    mainWindow.on('closed', () => {
+        // 发送广播通知悬浮窗关闭（带前缀和指定代词）
+        if (floatingBallWindow) {
+            floatingBallWindow.webContents.send('random-name-picker:close-app');
+        }
+        // 发送广播通知随机窗口关闭
+        if (randomPickerWindow) {
+            randomPickerWindow.webContents.send('random-name-picker:close-app');
+        }
+        // 等待广播发送后再关闭窗口
+        setTimeout(() => {
+            if (floatingBallWindow) {
+                floatingBallWindow.close();
+            }
+            if (randomPickerWindow) {
+                randomPickerWindow.close();
+            }
+            mainWindow = null;
+        }, 100);
+    });
+}
+
+// 创建悬浮球窗口
+function createFloatingBall() {
+    // 获取屏幕尺寸
+    const { width, height } = screen.getPrimaryDisplay().workAreaSize;
+    
+    floatingBallWindow = new BrowserWindow({
+        width: 60,
+        height: 60,
+        frame: false, // 无窗口边框
+        transparent: true, // 透明背景
+        alwaysOnTop: true, // 永远置顶
+        skipTaskbar: true, // 不在任务栏显示
+        resizable: false, // 不可调整大小
+        minimizable: false, // 不可最小化
+        maximizable: false, // 不可最大化
+        closable: false, // 不可关闭
+        focusable: true, // 可获得焦点
+        webPreferences: {
+            nodeIntegration: true,
+            contextIsolation: false,
+            enableRemoteModule: true
+        }
+    });
+    
+    // 设置初始位置（右下角）
+    floatingBallWindow.setPosition(width - 80, height - 80);
+    
+    // 加载悬浮球HTML
+    floatingBallWindow.loadFile('floating-ball.html');
+    
+    // 显示悬浮球
+    floatingBallWindow.show();
+    
+    // 处理悬浮球关闭事件
+    floatingBallWindow.on('closed', () => {
+        floatingBallWindow = null;
     });
 }
 
@@ -226,10 +289,12 @@ app.whenReady().then(() => {
     initConfig();
     
     createWindow();
+    createFloatingBall();
     
     app.on('activate', () => {
         if (BrowserWindow.getAllWindows().length === 0) {
             createWindow();
+            createFloatingBall();
         }
     });
 });
@@ -254,6 +319,66 @@ ipcMain.on('save-setting-config', (event, config) => {
         console.error('保存setting_config.json失败:', error);
         event.reply('setting-config-saved', false);
     }
+});
+
+// 创建随机选人功能弹窗窗口
+function createRandomPickerWindow() {
+    // 如果弹窗已经存在，先关闭
+    if (randomPickerWindow) {
+        randomPickerWindow.close();
+    }
+    
+    // 获取屏幕尺寸
+    const { width, height } = screen.getPrimaryDisplay().workAreaSize;
+    
+    randomPickerWindow = new BrowserWindow({
+        width: 800,
+        height: 600,
+        frame: false, // 无窗口边框
+        alwaysOnTop: true, // 永远置顶
+        skipTaskbar: true, // 不在任务栏显示
+        resizable: false, // 不可调整大小
+        minimizable: false, // 不可最小化
+        maximizable: false, // 不可最大化
+        closable: true, // 可关闭
+        focusable: true, // 可获得焦点
+        webPreferences: {
+            nodeIntegration: true,
+            contextIsolation: false,
+            enableRemoteModule: true
+        }
+    });
+    
+    // 设置初始位置（居中）
+    randomPickerWindow.setPosition(width / 2 - 400, height / 2 - 300);
+    
+    // 加载随机选人功能弹窗HTML
+    randomPickerWindow.loadFile('random-picker.html');
+    
+    // 显示弹窗
+    randomPickerWindow.show();
+    
+    // 处理弹窗关闭事件
+    randomPickerWindow.on('closed', () => {
+        randomPickerWindow = null;
+    });
+}
+
+// IPC通信：处理主题变化
+ipcMain.on('theme-changed', (event, theme) => {
+    // 通知主窗口主题变化
+    if (mainWindow) {
+        mainWindow.webContents.send('theme-updated', theme);
+    }
+    // 通知随机选人弹窗主题变化
+    if (randomPickerWindow) {
+        randomPickerWindow.webContents.send('theme-updated', theme);
+    }
+});
+
+// IPC通信：打开随机选人功能弹窗
+ipcMain.on('open-random-picker', (event) => {
+    createRandomPickerWindow();
 });
 
 // 所有窗口关闭事件
